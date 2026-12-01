@@ -6,5 +6,16 @@ labels:
   - pairs:
       app.kubernetes.io/managed-by: argocd
     includeSelectors: false
-    includeTemplates: true
+    # Explicit paths, not includeTemplates: Kustomize 5.8.1 (OpenShift GitOps 1.22.0 and 1.22.1) also
+    # labels StatefulSet volumeClaimTemplates with includeTemplates, and 5.8.2 (1.22.2 onwards) does not.
+    # Those templates can't change on an existing StatefulSet, so the difference breaks a sync across the
+    # upgrade. These paths are what 5.8.2 labels, and both versions render them identically.
+    fields:
+      - {kind: Deployment, path: spec/template/metadata/labels, create: true}
+      - {kind: StatefulSet, path: spec/template/metadata/labels, create: true}
+      - {kind: DaemonSet, path: spec/template/metadata/labels, create: true}
+      - {kind: ReplicaSet, path: spec/template/metadata/labels, create: true}
+      - {kind: Job, path: spec/template/metadata/labels, create: true}
+      - {kind: CronJob, path: spec/jobTemplate/metadata/labels, create: true}
+      - {kind: CronJob, path: spec/jobTemplate/spec/template/metadata/labels, create: true}
 ...

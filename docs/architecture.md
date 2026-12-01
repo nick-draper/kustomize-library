@@ -1,6 +1,8 @@
 # Standards model architecture
 
-This repository implements a reusable Kubernetes policy model with Kustomize 5.8.1.
+This repository implements a reusable Kubernetes policy model with Kustomize 5.8.2, the renderer in
+Red Hat OpenShift GitOps 1.22.2 to 1.22.4 (Kustomize 5.8.1 in 1.22.0 and 1.22.1
+renders the same output).
 It is not a machine-learning model: the model is the composition of workload
 classification, shared Kustomize components, a late replacement transformer, and
 environment-specific application overlays. The rendered YAML is the interface
@@ -112,8 +114,14 @@ boundary makes the base's policy layers visible.
 `components/labels/argocd/kustomization.yaml` adds
 `app.kubernetes.io/managed-by: argocd` to resource metadata and Pod templates.
 The component sets `includeSelectors: false`, so Deployment, StatefulSet, and
-Service selectors are not changed. It sets `includeTemplates: true`, so the
-Pod template carries the same descriptive label.
+Service selectors are not changed. It lists the Pod-template paths under
+`fields`, so the Pod template carries the same descriptive label. It does not
+use `includeTemplates: true`: with that, Kustomize 5.8.1 also labels StatefulSet
+`volumeClaimTemplates` and 5.8.2 does not, and those templates cannot change on
+an existing StatefulSet. The listed paths are exactly what 5.8.2 labels:
+`spec/template/metadata/labels` for Deployment, StatefulSet, DaemonSet,
+ReplicaSet, and Job, and `spec/jobTemplate/metadata/labels` and
+`spec/jobTemplate/spec/template/metadata/labels` for CronJob.
 
 #### Environment labels
 
@@ -200,7 +208,7 @@ patch. The published example does not include a separate override fixture.
 
 `transformers/node-affinity/transformer.yaml` is a Kustomize
 `ReplacementTransformer` with three replacement rules. This is the Kustomize
-5.8.1 form:
+5.8 form:
 
 1. Read `data.environment` from the `scheduling-settings` ConfigMap and replace
    `ENV_PLACEHOLDER` for every supported workload.
@@ -218,7 +226,7 @@ select:
 
 CronJob is a second target on each rule because its field path is
 `spec.jobTemplate.spec.template.spec...`. That split is the PodSpec shape, not
-a compatibility workaround. Kustomize 5.8.1 anchors a combined kind as
+a compatibility workaround. Kustomize 5.8 anchors a combined kind as
 `^(?:Deployment|StatefulSet|Job)$`, so the combined target does not also match
 CronJob.
 
@@ -258,7 +266,7 @@ affinity or sync-wave policy.
 
 ### Remote consumption
 
-Pin every Git URL to the same full 40-character commit SHA. Kustomize 5.8.1
+Pin every Git URL to the same full 40-character commit SHA. Kustomize 5.8
 fetches that ref with `git fetch --depth=1`. A short SHA does not resolve.
 A branch name, including `main`, and a URL with no `ref` both follow the
 default branch, so they are not a pin. This repository does not publish a
@@ -319,8 +327,8 @@ sync. Kubernetes reads the required affinity terms when scheduling the Pod.
 4. Keep CPU and GPU strings as `sourceValue`. Do not add `data.cpu` or `data.gpu`
    to the ConfigMap, and do not point a replacement `fieldPath` at those keys.
 5. Keep Deployment, StatefulSet, and Job on `kind: Deployment|StatefulSet|Job`.
-   Split them only if Kustomize 5.8.1 itself leaves the placeholders, and record
-   that as a 5.8.1 bug.
+   Split them only if Kustomize 5.8.1 or 5.8.2 itself leaves the placeholders,
+   and record that as a Kustomize bug.
 6. Add shared required affinity expressions to the node-affinity component.
 7. Add new sync-wave defaults to `components/sync-waves/defaults.yaml` only when
    the policy is genuinely global.
@@ -328,6 +336,8 @@ sync. Kubernetes reads the required affinity terms when scheduling the Pod.
 9. Do not add sync-wave annotations to Pod templates.
 10. Keep selectors stable. Label components must continue to use
     `includeSelectors: false`.
+11. List label template paths under `fields`. Do not switch back to
+    `includeTemplates: true`, and never add a `volumeClaimTemplates` path.
 
 ## Validation and troubleshooting
 
@@ -342,15 +352,20 @@ deploys the three overlays to Minikube through Argo CD and checks them with
 
 Run those from a checkout of
 [kustomize-application](https://github.com/nick-draper/kustomize-application).
-`verify.sh` requires the Argo CD repo server to report Kustomize `v5.8.1`.
+`verify.sh` on that repository's `main` branch requires the Argo CD repo server to
+report Kustomize `v5.8.1`; OpenShift GitOps 1.22.2 and later report `v5.8.2`.
 
 Common failures:
 
 - **`PLACEHOLDER` or `ENVIRONMENT_UNSET` remains:** the transformer was not
   included in the final overlay, the ConfigMap name changed, or a workload has
   an unsupported or missing compute label.
-- **Kustomize inside Argo CD is not v5.8.1:** install Argo CD v3.5.6, which
-  ships that renderer. Do not point the Application at a 5.6 binary.
+- **Kustomize inside Argo CD is not 5.8.1 or 5.8.2:** run OpenShift GitOps
+  1.22 (5.8.2 from 1.22.2). Do not point the Application at a 5.6 binary.
+- **A StatefulSet sync fails with `spec.volumeClaimTemplates ... field is
+  immutable`:** it was created with labels on its claim templates, by the
+  `main` branch on Kustomize 5.8.1. Recreate it with
+  `oc delete statefulset <name> --cascade=orphan` and sync again.
 - **Environment is wrong:** the overlay selected the wrong environment component
   or patched `scheduling-settings` with the wrong value.
 - **A CronJob is not updated:** its `spec.jobTemplate.spec.template.spec` path
