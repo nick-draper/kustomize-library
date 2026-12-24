@@ -37,15 +37,15 @@ metadata:
 
 ## Layout
 
-The library follows the Kustomize layout standard, so an application that copies a component into its own
-`components/` folder passes `kustomize-layout.sh --check`. Every component is one folder at `components/<name>/`, every
-file sits at `<section>/<group>/<kind>/<kind>-<name>.yaml` with one object per file, and the settings ConfigMap is named
-`scheduling-settings-config-map`.
+Every component is one folder at `components/<name>/`, which is where the Kustomize layout standard expects a
+component, and the settings ConfigMap carries its kind in its name. The files inside a component stay flat: each holds
+one or two files, and the sync waves read best as one table in one file. An application that copies the library keeps
+it whole in `vendor/`, which `kustomize-layout.sh` does not check.
 
-Moving to this layout renamed three things an application refers to: `components/labels/argocd` is now
-`components/label-argocd`, `components/labels/environment/<env>` is now `components/label-environment-<env>`, and the
-ConfigMap `scheduling-settings` is now `scheduling-settings-config-map`. An application pinned to an older commit is not
-affected until it moves its pin.
+Three names changed from earlier commits: `components/labels/argocd` is now `components/label-argocd`,
+`components/labels/environment/<env>` is now `components/label-environment-<env>`, and the ConfigMap
+`scheduling-settings` is now `scheduling-settings-config-map`. An application pinned to an older commit is not affected
+until it moves its pin.
 
 ## Pin it
 

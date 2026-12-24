@@ -36,10 +36,10 @@ kustomize-library/
     label-environment-{dev,qa,prod}/
     node-affinity/
       kustomization.yaml
-      resources/workload/config-map/config-map-scheduling-settings.yaml
+      scheduling-settings.yaml
     sync-waves/
       kustomization.yaml
-      transformers/custom/annotations-transformer/annotations-transformer-sync-wave-<n>.yaml
+      defaults.yaml
   transformers/
     node-affinity/
       kustomization.yaml
@@ -183,7 +183,7 @@ environment and compute expressions.
 
 #### Sync-wave defaults
 
-`components/sync-waves/transformers/custom/annotations-transformer/` contains built-in
+`components/sync-waves/defaults.yaml` contains built-in
 `AnnotationsTransformer` definitions. Each definition targets resource metadata,
 not Pod-template metadata. The imported policy assigns waves to 45 Kubernetes
 and platform kinds. The application kinds used by the example are:
@@ -329,7 +329,7 @@ sync. Kubernetes reads the required affinity terms when scheduling the Pod.
    Split them only if Kustomize 5.8.1 or 5.8.2 itself leaves the placeholders,
    and record that as a Kustomize bug.
 6. Add shared required affinity expressions to the node-affinity component.
-7. Add new sync-wave defaults to `components/sync-waves/transformers/custom/annotations-transformer/` only when
+7. Add new sync-wave defaults to `components/sync-waves/defaults.yaml` only when
    the policy is genuinely global.
 8. Use an overlay patch for an application-specific wave exception.
 9. Do not add sync-wave annotations to Pod templates.

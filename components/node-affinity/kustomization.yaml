@@ -4,7 +4,7 @@ kind: Component
 
 
 resources:
-  - resources/workload/config-map/config-map-scheduling-settings.yaml
+  - scheduling-settings.yaml
 
 # This component owns the required node-affinity terms.
 
