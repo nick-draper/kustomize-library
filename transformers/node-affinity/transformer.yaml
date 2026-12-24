@@ -9,7 +9,7 @@ replacements:
   # applies. Kustomize 5.8.1 matches the combined kind below.
   - source:
       kind: ConfigMap
-      name: scheduling-settings
+      name: scheduling-settings-config-map
       fieldPath: data.environment
     targets:
       - select:
