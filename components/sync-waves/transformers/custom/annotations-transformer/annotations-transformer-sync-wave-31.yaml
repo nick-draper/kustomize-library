@@ -1,0 +1,15 @@
+---
+apiVersion: builtin
+kind: AnnotationsTransformer
+
+metadata:
+  name: sync-wave-31
+
+annotations:
+  argocd.argoproj.io/sync-wave: "31"
+
+fieldSpecs:
+  - kind: User
+    path: metadata/annotations
+    create: true
+...

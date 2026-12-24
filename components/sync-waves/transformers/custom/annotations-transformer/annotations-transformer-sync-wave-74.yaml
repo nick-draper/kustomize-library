@@ -1,0 +1,15 @@
+---
+apiVersion: builtin
+kind: AnnotationsTransformer
+
+metadata:
+  name: sync-wave-74
+
+annotations:
+  argocd.argoproj.io/sync-wave: "74"
+
+fieldSpecs:
+  - kind: DaemonSet
+    path: metadata/annotations
+    create: true
+...

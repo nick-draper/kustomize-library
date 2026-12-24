@@ -1,0 +1,15 @@
+---
+apiVersion: builtin
+kind: AnnotationsTransformer
+
+metadata:
+  name: sync-wave-35
+
+annotations:
+  argocd.argoproj.io/sync-wave: "35"
+
+fieldSpecs:
+  - kind: ClusterRole
+    path: metadata/annotations
+    create: true
+...

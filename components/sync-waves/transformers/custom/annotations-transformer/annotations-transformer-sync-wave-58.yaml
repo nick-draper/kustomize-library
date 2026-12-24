@@ -1,0 +1,15 @@
+---
+apiVersion: builtin
+kind: AnnotationsTransformer
+
+metadata:
+  name: sync-wave-58
+
+annotations:
+  argocd.argoproj.io/sync-wave: "58"
+
+fieldSpecs:
+  - kind: TriggerTemplate
+    path: metadata/annotations
+    create: true
+...

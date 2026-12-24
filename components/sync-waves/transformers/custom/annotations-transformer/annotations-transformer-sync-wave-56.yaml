@@ -1,0 +1,15 @@
+---
+apiVersion: builtin
+kind: AnnotationsTransformer
+
+metadata:
+  name: sync-wave-56
+
+annotations:
+  argocd.argoproj.io/sync-wave: "56"
+
+fieldSpecs:
+  - kind: EventListener
+    path: metadata/annotations
+    create: true
+...

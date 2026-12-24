@@ -32,15 +32,14 @@ container resources, or create Argo CD Applications.
 kustomize-library/
   kustomization.yaml
   components/
-    labels/
-      argocd/
-      environment/{dev,qa,prod}/
+    label-argocd/
+    label-environment-{dev,qa,prod}/
     node-affinity/
       kustomization.yaml
-      scheduling-settings.yaml
+      resources/workload/config-map/config-map-scheduling-settings.yaml
     sync-waves/
       kustomization.yaml
-      defaults.yaml
+      transformers/custom/annotations-transformer/annotations-transformer-sync-wave-<n>.yaml
   transformers/
     node-affinity/
       kustomization.yaml
@@ -102,7 +101,7 @@ it leaves `COMPUTE_PLACEHOLDER` in the output, which the application
 The application base applies the shared components explicitly:
 
 1. `components/node-affinity`;
-2. `components/labels/argocd`; and
+2. `components/label-argocd`; and
 3. `components/sync-waves`.
 
 These are the same components aggregated by
@@ -111,7 +110,7 @@ boundary makes the base's policy layers visible.
 
 #### Managed-by labels
 
-`components/labels/argocd/kustomization.yaml` adds
+`components/label-argocd/kustomization.yaml` adds
 `app.kubernetes.io/managed-by: argocd` to resource metadata and Pod templates.
 The component sets `includeSelectors: false`, so Deployment, StatefulSet, and
 Service selectors are not changed. It lists the Pod-template paths under
@@ -135,7 +134,7 @@ comes from the required node-affinity terms added by the node-affinity component
 
 #### Affinity scaffolding and build-only settings
 
-`components/node-affinity/kustomization.yaml` adds the `scheduling-settings`
+`components/node-affinity/kustomization.yaml` adds the `scheduling-settings-config-map`
 ConfigMap and patches the supported workload shapes. The patches create one
 required node-selector term containing:
 
@@ -184,7 +183,7 @@ environment and compute expressions.
 
 #### Sync-wave defaults
 
-`components/sync-waves/defaults.yaml` contains built-in
+`components/sync-waves/transformers/custom/annotations-transformer/` contains built-in
 `AnnotationsTransformer` definitions. Each definition targets resource metadata,
 not Pod-template metadata. The imported policy assigns waves to 45 Kubernetes
 and platform kinds. The application kinds used by the example are:
@@ -210,7 +209,7 @@ patch. The published example does not include a separate override fixture.
 `ReplacementTransformer` with three replacement rules. This is the Kustomize
 5.8 form:
 
-1. Read `data.environment` from the `scheduling-settings` ConfigMap and replace
+1. Read `data.environment` from the `scheduling-settings-config-map` ConfigMap and replace
    `ENV_PLACEHOLDER` for every supported workload.
 2. Select workloads labeled `scheduling.my.cluster/compute=cpu` and replace
    `COMPUTE_PLACEHOLDER` with `sourceValue: cpu`.
@@ -248,7 +247,7 @@ Each overlay follows the same contract:
 resources:
   - ../../base
 components:
-  - https://github.com/nick-draper/kustomize-library.git//components/labels/environment/<env>?ref=<40-character-sha>
+  - https://github.com/nick-draper/kustomize-library.git//components/label-environment-<env>?ref=<40-character-sha>
 patches:
   - path: environment.yaml
 transformers:
@@ -313,7 +312,7 @@ spec:
                     values: [gpu]
 ```
 
-The `scheduling-settings` ConfigMap is absent because it is local-only.
+The `scheduling-settings-config-map` ConfigMap is absent because it is local-only.
 
 Argo CD reads the resource-level sync-wave annotation to order resources in a
 sync. Kubernetes reads the required affinity terms when scheduling the Pod.
@@ -323,14 +322,14 @@ sync. Kubernetes reads the required affinity terms when scheduling the Pod.
 1. Add the workload's top-level `scheduling.my.cluster/compute` label.
 2. If the workload has a new PodSpec nesting shape, add a matching patch and
    replacement field path for that shape.
-3. Keep environment values in the overlay's `scheduling-settings` patch.
+3. Keep environment values in the overlay's `scheduling-settings-config-map` patch.
 4. Keep CPU and GPU strings as `sourceValue`. Do not add `data.cpu` or `data.gpu`
    to the ConfigMap, and do not point a replacement `fieldPath` at those keys.
 5. Keep Deployment, StatefulSet, and Job on `kind: Deployment|StatefulSet|Job`.
    Split them only if Kustomize 5.8.1 or 5.8.2 itself leaves the placeholders,
    and record that as a Kustomize bug.
 6. Add shared required affinity expressions to the node-affinity component.
-7. Add new sync-wave defaults to `components/sync-waves/defaults.yaml` only when
+7. Add new sync-wave defaults to `components/sync-waves/transformers/custom/annotations-transformer/` only when
    the policy is genuinely global.
 8. Use an overlay patch for an application-specific wave exception.
 9. Do not add sync-wave annotations to Pod templates.
@@ -367,7 +366,7 @@ Common failures:
   `main` branch on Kustomize 5.8.1. Recreate it with
   `oc delete statefulset <name> --cascade=orphan` and sync again.
 - **Environment is wrong:** the overlay selected the wrong environment component
-  or patched `scheduling-settings` with the wrong value.
+  or patched `scheduling-settings-config-map` with the wrong value.
 - **A CronJob is not updated:** its `spec.jobTemplate.spec.template.spec` path
   is not covered by a patch or replacement rule.
 - **The ConfigMap appears in the namespace:** it lost

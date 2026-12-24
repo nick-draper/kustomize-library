@@ -1,0 +1,15 @@
+---
+apiVersion: builtin
+kind: AnnotationsTransformer
+
+metadata:
+  name: sync-wave-76
+
+annotations:
+  argocd.argoproj.io/sync-wave: "76"
+
+fieldSpecs:
+  - kind: Job
+    path: metadata/annotations
+    create: true
+...

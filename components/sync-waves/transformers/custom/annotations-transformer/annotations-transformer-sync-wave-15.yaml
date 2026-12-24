@@ -1,0 +1,15 @@
+---
+apiVersion: builtin
+kind: AnnotationsTransformer
+
+metadata:
+  name: sync-wave-15
+
+annotations:
+  argocd.argoproj.io/sync-wave: "15"
+
+fieldSpecs:
+  - kind: CustomResourceDefinition
+    path: metadata/annotations
+    create: true
+...

@@ -1,0 +1,15 @@
+---
+apiVersion: builtin
+kind: AnnotationsTransformer
+
+metadata:
+  name: sync-wave-minus-10
+
+annotations:
+  argocd.argoproj.io/sync-wave: "-10"
+
+fieldSpecs:
+  - kind: Namespace
+    path: metadata/annotations
+    create: true
+...

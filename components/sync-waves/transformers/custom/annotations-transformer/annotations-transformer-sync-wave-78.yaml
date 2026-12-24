@@ -1,0 +1,15 @@
+---
+apiVersion: builtin
+kind: AnnotationsTransformer
+
+metadata:
+  name: sync-wave-78
+
+annotations:
+  argocd.argoproj.io/sync-wave: "78"
+
+fieldSpecs:
+  - kind: CronJob
+    path: metadata/annotations
+    create: true
+...

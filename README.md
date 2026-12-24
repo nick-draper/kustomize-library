@@ -18,8 +18,8 @@ Platform engineers who want one affinity and sync-wave policy, with the environm
 | Path | Effect |
 |------|--------|
 | `components/node-affinity` | Required `my.cluster/environment` and `my.cluster/compute` terms, plus an opt-in AFM exclusion |
-| `components/labels/argocd` | `app.kubernetes.io/managed-by: argocd` on the resource and the Pod template. Selectors stay unchanged |
-| `components/labels/environment/{dev,qa,prod}` | `my.cluster/environment` the same way |
+| `components/label-argocd` | `app.kubernetes.io/managed-by: argocd` on the resource and the Pod template. Selectors stay unchanged |
+| `components/label-environment-{dev,qa,prod}` | `my.cluster/environment` the same way |
 | `components/sync-waves` | `argocd.argoproj.io/sync-wave` on resource metadata |
 | `transformers/node-affinity` | Directory the overlay lists under `transformers`. Fills `ENV_PLACEHOLDER` from the overlay and `COMPUTE_PLACEHOLDER` from `sourceValue` |
 | `kustomization.yaml` | Base bundle of node affinity, the Argo CD label, and sync waves. Not a complete render |
@@ -33,7 +33,19 @@ metadata:
     scheduling.my.cluster/compute: gpu
 ```
 
-`cpu` and `gpu` are the only profiles. The `scheduling-settings` ConfigMap supplies `data.environment` and nothing else. It is marked `config.kubernetes.io/local-config: "true"`, so it is not rendered. The tree has no credentials, tokens, or cluster endpoints.
+`cpu` and `gpu` are the only profiles. The `scheduling-settings-config-map` ConfigMap supplies `data.environment` and nothing else. It is marked `config.kubernetes.io/local-config: "true"`, so it is not rendered. The tree has no credentials, tokens, or cluster endpoints.
+
+## Layout
+
+The library follows the Kustomize layout standard, so an application that copies a component into its own
+`components/` folder passes `kustomize-layout.sh --check`. Every component is one folder at `components/<name>/`, every
+file sits at `<section>/<group>/<kind>/<kind>-<name>.yaml` with one object per file, and the settings ConfigMap is named
+`scheduling-settings-config-map`.
+
+Moving to this layout renamed three things an application refers to: `components/labels/argocd` is now
+`components/label-argocd`, `components/labels/environment/<env>` is now `components/label-environment-<env>`, and the
+ConfigMap `scheduling-settings` is now `scheduling-settings-config-map`. An application pinned to an older commit is not
+affected until it moves its pin.
 
 ## Pin it
 
@@ -41,14 +53,14 @@ Render with Kustomize 5.8.2, which OpenShift GitOps 1.22.2 and later run in the 
 
 The version is one full 40-character commit SHA, shared by every URL in the application. Kustomize 5.8 fetches it with `git fetch --depth=1`. That accepts the full SHA. It rejects a short SHA. `main`, any other branch, and a URL with no `ref` all follow the default branch, so none of them is a pin. This repository does not publish a release tag.
 
-The base selects the shared policy. The final overlay selects the environment, patches `scheduling-settings`, and runs the transformer. Point `transformers` at the `transformers/node-affinity` directory. A URL that ends in `transformer.yaml` fails because Kustomize 5.8 expects a directory.
+The base selects the shared policy. The final overlay selects the environment, patches `scheduling-settings-config-map`, and runs the transformer. Point `transformers` at the `transformers/node-affinity` directory. A URL that ends in `transformer.yaml` fails because Kustomize 5.8 expects a directory.
 
 Base:
 
 ```yaml
 components:
   - https://github.com/nick-draper/kustomize-library.git//components/node-affinity?ref=<40-character-sha>
-  - https://github.com/nick-draper/kustomize-library.git//components/labels/argocd?ref=<40-character-sha>
+  - https://github.com/nick-draper/kustomize-library.git//components/label-argocd?ref=<40-character-sha>
   - https://github.com/nick-draper/kustomize-library.git//components/sync-waves?ref=<40-character-sha>
 ```
 
@@ -56,14 +68,14 @@ Overlay, using one of `dev`, `qa`, or `prod`:
 
 ```yaml
 components:
-  - https://github.com/nick-draper/kustomize-library.git//components/labels/environment/qa?ref=<40-character-sha>
+  - https://github.com/nick-draper/kustomize-library.git//components/label-environment-qa?ref=<40-character-sha>
 patches:
   - path: environment.yaml
 transformers:
   - https://github.com/nick-draper/kustomize-library.git//transformers/node-affinity?ref=<40-character-sha>
 ```
 
-`environment.yaml` sets `data.environment` on `scheduling-settings`. Without that patch the affinity value stays `ENVIRONMENT_UNSET`. The repository root is only the base bundle. Referencing it leaves `ENV_PLACEHOLDER` and `COMPUTE_PLACEHOLDER` in the output, because the root does not choose an environment and does not run the transformer.
+`environment.yaml` sets `data.environment` on `scheduling-settings-config-map`. Without that patch the affinity value stays `ENVIRONMENT_UNSET`. The repository root is only the base bundle. Referencing it leaves `ENV_PLACEHOLDER` and `COMPUTE_PLACEHOLDER` in the output, because the root does not choose an environment and does not run the transformer.
 
 The build-order contract is in [docs/architecture.md](docs/architecture.md). Deploy and test the example with [kustomize-application](https://github.com/nick-draper/kustomize-application).
 

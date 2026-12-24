@@ -3,5 +3,48 @@ apiVersion: kustomize.config.k8s.io/v1alpha1
 kind: Component
 
 transformers:
-  - defaults.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-minus-10.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-minus-5.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-1.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-4.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-5.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-6.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-7.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-8.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-9.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-15.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-20.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-22.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-25.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-26.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-28.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-30.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-31.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-32.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-33.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-34.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-35.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-36.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-37.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-42.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-44.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-50.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-52.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-56.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-57.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-58.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-59.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-60.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-62.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-70.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-74.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-76.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-78.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-80.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-82.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-84.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-86.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-88.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-90.yaml
+  - transformers/custom/annotations-transformer/annotations-transformer-sync-wave-92.yaml
 ...

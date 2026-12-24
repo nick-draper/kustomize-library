@@ -1,0 +1,15 @@
+---
+apiVersion: builtin
+kind: AnnotationsTransformer
+
+metadata:
+  name: sync-wave-80
+
+annotations:
+  argocd.argoproj.io/sync-wave: "80"
+
+fieldSpecs:
+  - kind: HorizontalPodAutoscaler
+    path: metadata/annotations
+    create: true
+...

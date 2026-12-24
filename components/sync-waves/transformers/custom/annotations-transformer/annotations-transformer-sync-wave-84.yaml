@@ -1,0 +1,15 @@
+---
+apiVersion: builtin
+kind: AnnotationsTransformer
+
+metadata:
+  name: sync-wave-84
+
+annotations:
+  argocd.argoproj.io/sync-wave: "84"
+
+fieldSpecs:
+  - kind: Prometheus
+    path: metadata/annotations
+    create: true
+...

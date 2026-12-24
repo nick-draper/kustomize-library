@@ -1,0 +1,15 @@
+---
+apiVersion: builtin
+kind: AnnotationsTransformer
+
+metadata:
+  name: sync-wave-26
+
+annotations:
+  argocd.argoproj.io/sync-wave: "26"
+
+fieldSpecs:
+  - kind: MutatingWebhookConfiguration
+    path: metadata/annotations
+    create: true
+...

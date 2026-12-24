@@ -4,6 +4,6 @@ kind: Component
 
 components:
   - components/node-affinity
-  - components/labels/argocd
+  - components/label-argocd
   - components/sync-waves
 ...

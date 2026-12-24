@@ -1,0 +1,15 @@
+---
+apiVersion: builtin
+kind: AnnotationsTransformer
+
+metadata:
+  name: sync-wave-82
+
+annotations:
+  argocd.argoproj.io/sync-wave: "82"
+
+fieldSpecs:
+  - kind: PodDisruptionBudget
+    path: metadata/annotations
+    create: true
+...
